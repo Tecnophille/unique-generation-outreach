@@ -67,6 +67,48 @@ export function IconPeople() {
   );
 }
 
+export function IconFacebook() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M14 8.2h2.1V5H14c-2.3 0-3.8 1.4-3.8 3.8V11H8.2v3.2h2V21h3.2v-6.8h2.3L16.2 11h-2.8V9.2c0-.6.3-1 1-1z" />
+    </svg>
+  );
+}
+
+export function IconInstagram() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden>
+      <rect x="4" y="4" width="16" height="16" rx="4.5" />
+      <circle cx="12" cy="12" r="3.6" />
+      <circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+export function IconYoutube() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M21.6 8.2a2.7 2.7 0 00-1.9-1.9C18 6 12 6 12 6s-6 0-7.7.3A2.7 2.7 0 002.4 8.2 28 28 0 002 12a28 28 0 00.4 3.8 2.7 2.7 0 001.9 1.9C6 18 12 18 12 18s6 0 7.7-.3a2.7 2.7 0 001.9-1.9A28 28 0 0022 12a28 28 0 00-.4-3.8zM10.2 14.7V9.3L15.1 12l-4.9 2.7z" />
+    </svg>
+  );
+}
+
+export function IconX() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M16.8 4H19l-5.7 6.5L20 20h-4.6l-3.6-4.7L7.6 20H5.4l6.1-7L4.2 4h4.7l3.3 4.4L16.8 4zm-.8 14.4h1.2L8.1 5.5H6.8l9.2 12.9z" />
+    </svg>
+  );
+}
+
+export function IconTikTok() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M18.2 7.4A5.6 5.6 0 0115 6.2V15a4.2 4.2 0 11-3.4-4.1v2.2a2 2 0 101.2 1.9V3.8h2.1a5.6 5.6 0 003.3 3.5v2.1z" />
+    </svg>
+  );
+}
+
 export function PillarGlyph({ name }) {
   const common = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: '1.8', 'aria-hidden': true };
   switch (name) {

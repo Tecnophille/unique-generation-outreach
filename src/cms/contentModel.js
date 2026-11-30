@@ -195,6 +195,7 @@ export function normalizeContent(raw = {}) {
     social: {
       facebook: '',
       instagram: '',
+      tiktok: '',
       youtube: '',
       twitter: '',
       ...(raw.social || {}),

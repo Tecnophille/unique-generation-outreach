@@ -1,10 +1,25 @@
 import { Link } from 'react-router-dom';
 import { useContent } from '../cms/ContentContext';
+import {
+  IconFacebook,
+  IconInstagram,
+  IconTikTok,
+  IconX,
+  IconYoutube,
+} from './Icons';
 
 const EXTRA_EXPLORE = [
   { href: '/events', label: 'Events' },
   { href: '/videos', label: 'Videos' },
   { href: '/resources', label: 'Resources' },
+];
+
+const SOCIAL_ITEMS = [
+  { key: 'facebook', label: 'Facebook', Icon: IconFacebook },
+  { key: 'instagram', label: 'Instagram', Icon: IconInstagram },
+  { key: 'tiktok', label: 'TikTok', Icon: IconTikTok },
+  { key: 'youtube', label: 'YouTube', Icon: IconYoutube },
+  { key: 'twitter', label: 'X / Twitter', Icon: IconX },
 ];
 
 function exploreLinks(nav = [], pages = {}) {
@@ -32,12 +47,7 @@ function exploreLinks(nav = [], pages = {}) {
 export default function Footer() {
   const { content } = useContent();
   const { brand, nav, social, footer, contact, pages } = content;
-  const socialLinks = [
-    { key: 'facebook', label: 'Facebook' },
-    { key: 'instagram', label: 'Instagram' },
-    { key: 'youtube', label: 'YouTube' },
-    { key: 'twitter', label: 'X / Twitter' },
-  ].filter((s) => social?.[s.key]);
+  const socialLinks = SOCIAL_ITEMS.filter((s) => String(social?.[s.key] || '').trim());
   const email = (contact?.email || '').trim();
   const phone = (contact?.phone || '').trim();
   const tel = phone.replace(/[^\d+]/g, '');
@@ -77,20 +87,26 @@ export default function Footer() {
           </div>
           <div>
             <h4>Connect</h4>
-            <ul>
-              {socialLinks.length ? (
-                socialLinks.map((s) => (
-                  <li key={s.key}>
-                    <a href={social[s.key]} target="_blank" rel="noreferrer">
-                      {s.label}
+            {socialLinks.length ? (
+              <ul className="footer__social">
+                {socialLinks.map(({ key, label, Icon }) => (
+                  <li key={key}>
+                    <a
+                      className="footer__social-link"
+                      href={social[key]}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <span className="footer__social-icon" aria-hidden="true">
+                        <Icon />
+                      </span>
+                      <span>{label}</span>
                     </a>
                   </li>
-                ))
-              ) : (
-                <li>
-                  <Link to="/contact">Get in touch</Link>
-                </li>
-              )}
+                ))}
+              </ul>
+            ) : null}
+            <ul className={socialLinks.length ? 'footer__connect-extra' : undefined}>
               <li>
                 <Link to="/contact?topic=volunteering#enquiry">Volunteer with us</Link>
               </li>
