@@ -79,9 +79,13 @@ function removeJsonLd() {
 
 function upsertOrganizationJsonLd({ brand, origin, logo, email, social }) {
   removeJsonLd();
-  const sameAs = [social?.facebook, social?.instagram, social?.youtube, social?.twitter].filter(
-    Boolean,
-  );
+  const sameAs = [
+    social?.facebook,
+    social?.instagram,
+    social?.tiktok,
+    social?.youtube,
+    social?.twitter,
+  ].filter(Boolean);
   const data = {
     '@context': 'https://schema.org',
     '@type': 'Organization',

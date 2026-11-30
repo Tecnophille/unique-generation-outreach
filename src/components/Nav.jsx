@@ -6,13 +6,18 @@ export default function Nav() {
   const { content } = useContent();
   const location = useLocation();
   const [scrolled, setScrolled] = useState(false);
+  const [atTop, setAtTop] = useState(true);
   const [open, setOpen] = useState(false);
   const brand = content.brand;
   const nav = content.nav || [];
   const isHome = location.pathname === '/';
 
   useEffect(() => {
-    const onScroll = () => setScrolled(!isHome || window.scrollY > 48);
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(!isHome || y > 48);
+      setAtTop(y < 8);
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -40,9 +45,15 @@ export default function Nav() {
 
   const close = () => setOpen(false);
   const solid = !isHome || scrolled;
+  /* On page-hero routes at rest, drop the light border so tint reads flush under the nav */
+  const overHero = !isHome && atTop;
 
   return (
-    <header className={`nav${solid ? ' is-scrolled' : ''}${open ? ' is-menu-open' : ''}`}>
+    <header
+      className={`nav${solid ? ' is-scrolled' : ''}${overHero ? ' is-over-hero' : ''}${
+        open ? ' is-menu-open' : ''
+      }`}
+    >
       {open ? (
         <button
           type="button"
