@@ -426,10 +426,11 @@
   "social": {
     "twitter": "",
     "youtube": "https://www.youtube.com/@UniquegenerationTv-wy5yh",
-    "facebook": "",
-    "instagram": "",
-    "tiktok": ""
+    "facebook": "https://www.facebook.com/UniqueGenerationOutreach",
+    "instagram": "https://www.instagram.com/uniquegenerationoutreach/",
+    "tiktok": "https://www.tiktok.com/@uniquegenerationoutreach"
   },
+  "socialDefaultsV1": true,
   "videos": [],
   "contact": {
     "cta": "Reach out to us",
@@ -498,7 +499,7 @@
   "partners": [],
   "redirects": [],
   "resources": [],
-  "updatedAt": "2026-11-26T14:08:04.288Z",
+  "updatedAt": "2026-11-30T08:34:08.598Z",
   "gatherings": [
     {
       "tag": "GHP",
