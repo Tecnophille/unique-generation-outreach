@@ -1363,9 +1363,9 @@ p {
   display: block;
 }
 
-.footer__connect-extra {
-  margin-top: 0.85rem;
-  padding-top: 0.75rem;
+.footer ul.footer__connect-extra {
+  margin-top: 1.1rem;
+  padding-top: 0.9rem;
   border-top: 1px solid var(--line);
 }
 

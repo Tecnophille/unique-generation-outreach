@@ -4,6 +4,20 @@
  */
 
 export const CORRECT_CONTACT_EMAIL = 'contact@uniquegenerationoutreach.org';
+
+/**
+ * Default public profiles for the footer Connect row.
+ * Names match the prior Social Media tile labels (Unique Generation Outreach);
+ * no concrete URLs existed in seed/history — vanity paths from those labels + the
+ * existing YouTube channel. One-time fill via `socialDefaultsV1` so CMS can clear
+ * a platform later without it being re-forced.
+ */
+export const DEFAULT_SOCIAL_URLS = {
+  facebook: 'https://www.facebook.com/UniqueGenerationOutreach',
+  instagram: 'https://www.instagram.com/uniquegenerationoutreach/',
+  tiktok: 'https://www.tiktok.com/@uniquegenerationoutreach',
+  youtube: 'https://www.youtube.com/@UniquegenerationTv-wy5yh',
+};
 /** Typo domain only — must not match inside the correct `uniquegeneration…` host. */
 const EMAIL_TYPO_RE = /(?<![a-z])niquegenerationoutreach\.org/gi;
 
@@ -88,6 +102,25 @@ function reflectionDateFor(title, fallbackIndex) {
   }
   const defaults = ['GHP · Koinonia', 'GHP · Kavod', 'GHP · Berakah'];
   return defaults[fallbackIndex] || 'GHP';
+}
+
+function repairSocialDefaults(content) {
+  if (content?.socialDefaultsV1) return { value: content, changed: false };
+
+  const social = { ...(content.social || {}) };
+  let filled = false;
+  for (const [key, url] of Object.entries(DEFAULT_SOCIAL_URLS)) {
+    if (!String(social[key] || '').trim()) {
+      social[key] = url;
+      filled = true;
+    }
+  }
+
+  return {
+    value: { ...content, social, socialDefaultsV1: true },
+    changed: true,
+    filled,
+  };
 }
 
 function repairHomeReflections(list) {
@@ -336,6 +369,12 @@ export function applyPublicContentRepairs(raw = {}) {
   const focusFix = repairImageFocus(content);
   if (focusFix.changed) {
     content = focusFix.value;
+    changed = true;
+  }
+
+  const socialFix = repairSocialDefaults(content);
+  if (socialFix.changed) {
+    content = socialFix.value;
     changed = true;
   }
 
