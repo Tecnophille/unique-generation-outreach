@@ -74,7 +74,7 @@ export function validateConfig() {
   }
   if ((config.isProd || config.onVercel) && !config.databaseUrl) {
     warnings.push(
-      'No Supabase Postgres URL set — using on-disk PGlite. Set CMS_DATABASE_URL (URI from Supabase → Database → Connection string).',
+      'No CMS_DATABASE_URL set — using on-disk PGlite. On Namecheap use mysql://user:pass@localhost/db; on Vercel use Supabase postgres://…',
     );
   }
   if (config.onVercel && !config.useSupabaseStorage) {

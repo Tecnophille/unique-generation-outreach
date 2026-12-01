@@ -62,10 +62,9 @@ export async function recordUpload(file, adminId = null) {
     url = `/uploads/${filename}`;
   }
 
-  const rows = await sql(
+  await sql(
     `insert into media_assets (filename, original_name, url, mime_type, size_bytes, uploaded_by)
-     values ($1, $2, $3, $4, $5, $6)
-     returning id, filename, original_name, url, mime_type, size_bytes, created_at`,
+     values ($1, $2, $3, $4, $5, $6)`,
     [
       filename,
       file.originalname || '',
@@ -74,6 +73,11 @@ export async function recordUpload(file, adminId = null) {
       file.size || file.buffer?.length || 0,
       adminId,
     ],
+  );
+  const rows = await sql(
+    `select id, filename, original_name, url, mime_type, size_bytes, created_at
+     from media_assets where filename = $1 limit 1`,
+    [filename],
   );
   return rows[0];
 }
@@ -108,10 +112,7 @@ export async function listMedia() {
 }
 
 export async function deleteMedia(id) {
-  const rows = await sql(
-    `select id, filename, url from media_assets where id = $1 limit 1`,
-    [id],
-  );
+  const rows = await sql(`select id, filename, url from media_assets where id = $1 limit 1`, [id]);
   const asset = rows[0];
   if (!asset) {
     const err = new Error('Media not found');
