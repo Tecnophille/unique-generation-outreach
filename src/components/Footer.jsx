@@ -1,18 +1,57 @@
 import { Link } from 'react-router-dom';
 import { useContent } from '../cms/ContentContext';
+import {
+  IconFacebook,
+  IconInstagram,
+  IconTikTok,
+  IconX,
+  IconYoutube,
+} from './Icons';
+
+const EXTRA_EXPLORE = [
+  { href: '/events', label: 'Events' },
+  { href: '/videos', label: 'Videos' },
+  { href: '/resources', label: 'Resources' },
+];
+
+const SOCIAL_ITEMS = [
+  { key: 'facebook', label: 'Facebook', Icon: IconFacebook },
+  { key: 'instagram', label: 'Instagram', Icon: IconInstagram },
+  { key: 'tiktok', label: 'TikTok', Icon: IconTikTok },
+  { key: 'youtube', label: 'YouTube', Icon: IconYoutube },
+  { key: 'twitter', label: 'X / Twitter', Icon: IconX },
+];
+
+function exploreLinks(nav = [], pages = {}) {
+  const seen = new Set();
+  const links = [];
+
+  function push(href, label) {
+    const path = String(href || '').split('?')[0].split('#')[0] || '/';
+    if (!path.startsWith('/') || seen.has(path)) return;
+    if (path !== '/' && !pages[path.slice(1)]) return;
+    seen.add(path);
+    links.push({ href: path, label: label || path.slice(1) });
+  }
+
+  push('/', 'Home');
+  for (const item of nav) {
+    if (item?.href) push(item.href, item.label);
+  }
+  for (const item of EXTRA_EXPLORE) {
+    push(item.href, item.label);
+  }
+  return links;
+}
 
 export default function Footer() {
   const { content } = useContent();
-  const { brand, nav, social, footer, contact } = content;
-  const socialLinks = [
-    { key: 'facebook', label: 'Facebook' },
-    { key: 'instagram', label: 'Instagram' },
-    { key: 'youtube', label: 'YouTube' },
-    { key: 'twitter', label: 'X / Twitter' },
-  ].filter((s) => social?.[s.key]);
+  const { brand, nav, social, footer, contact, pages } = content;
+  const socialLinks = SOCIAL_ITEMS.filter((s) => String(social?.[s.key] || '').trim());
   const email = (contact?.email || '').trim();
   const phone = (contact?.phone || '').trim();
   const tel = phone.replace(/[^\d+]/g, '');
+  const explore = exploreLinks(nav, pages || {});
 
   return (
     <footer className="footer">
@@ -47,47 +86,39 @@ export default function Footer() {
             )}
           </div>
           <div>
-            <h4>Follow us</h4>
-            <ul>
-              {socialLinks.length ? (
-                socialLinks.map((s) => (
-                  <li key={s.key}>
-                    <a href={social[s.key]} target="_blank" rel="noreferrer">
-                      {s.label}
+            <h4>Connect</h4>
+            {socialLinks.length ? (
+              <ul className="footer__social">
+                {socialLinks.map(({ key, label, Icon }) => (
+                  <li key={key}>
+                    <a
+                      className="footer__social-link"
+                      href={social[key]}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <span className="footer__social-icon" aria-hidden="true">
+                        <Icon />
+                      </span>
+                      <span>{label}</span>
                     </a>
                   </li>
-                ))
-              ) : (
-                <li>
-                  <Link to="/contact">Connect with us</Link>
-                </li>
-              )}
+                ))}
+              </ul>
+            ) : null}
+            <ul className={socialLinks.length ? 'footer__connect-extra' : undefined}>
               <li>
-                <Link to="/contact">Volunteer with us</Link>
+                <Link to="/contact?topic=volunteering#enquiry">Volunteer with us</Link>
+              </li>
+              <li>
+                <Link to="/contact">Contact</Link>
               </li>
             </ul>
           </div>
           <div>
             <h4>Explore</h4>
             <ul>
-              <li>
-                <Link to="/pillars">Pillars</Link>
-              </li>
-              <li>
-                <Link to="/gatherings">Gatherings</Link>
-              </li>
-              <li>
-                <Link to="/events">Events</Link>
-              </li>
-              <li>
-                <Link to="/videos">Videos</Link>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <h4>Pages</h4>
-            <ul>
-              {(nav || []).map((item) => (
+              {explore.map((item) => (
                 <li key={item.href}>
                   <Link to={item.href}>{item.label}</Link>
                 </li>

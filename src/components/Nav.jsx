@@ -6,13 +6,18 @@ export default function Nav() {
   const { content } = useContent();
   const location = useLocation();
   const [scrolled, setScrolled] = useState(false);
+  const [atTop, setAtTop] = useState(true);
   const [open, setOpen] = useState(false);
   const brand = content.brand;
   const nav = content.nav || [];
   const isHome = location.pathname === '/';
 
   useEffect(() => {
-    const onScroll = () => setScrolled(!isHome || window.scrollY > 48);
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(!isHome || y > 48);
+      setAtTop(y < 8);
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -22,11 +27,41 @@ export default function Nav() {
     setOpen(false);
   }, [location.pathname]);
 
+  useEffect(() => {
+    if (!open) return undefined;
+
+    const onKey = (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', onKey);
+
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [open]);
+
   const close = () => setOpen(false);
   const solid = !isHome || scrolled;
+  /* On page-hero routes at rest, drop the light border so tint reads flush under the nav */
+  const overHero = !isHome && atTop;
 
   return (
-    <header className={`nav${solid ? ' is-scrolled' : ''}`}>
+    <header
+      className={`nav${solid ? ' is-scrolled' : ''}${overHero ? ' is-over-hero' : ''}${
+        open ? ' is-menu-open' : ''
+      }`}
+    >
+      {open ? (
+        <button
+          type="button"
+          className="nav__backdrop"
+          aria-label="Close menu"
+          onClick={close}
+        />
+      ) : null}
       <div className="wrap nav__inner">
         <Link className="nav__brand" to="/" onClick={close}>
           <img
@@ -54,9 +89,10 @@ export default function Nav() {
         </nav>
         <button
           type="button"
-          className="nav__toggle"
+          className={`nav__toggle${open ? ' is-open' : ''}`}
           aria-expanded={open}
-          aria-label="Menu"
+          aria-controls="site-mobile-nav"
+          aria-label={open ? 'Close menu' : 'Open menu'}
           onClick={() => setOpen((v) => !v)}
         >
           <span />
@@ -64,7 +100,11 @@ export default function Nav() {
           <span />
         </button>
       </div>
-      <div className={`nav__mobile${open ? ' is-open' : ''}`}>
+      <div
+        id="site-mobile-nav"
+        className={`nav__mobile${open ? ' is-open' : ''}`}
+        hidden={!open}
+      >
         {nav.map((item) => (
           <NavLink
             key={`${item.href}-${item.label}`}

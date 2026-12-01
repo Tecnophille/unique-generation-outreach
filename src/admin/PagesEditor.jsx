@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import MediaPicker from './MediaPicker';
 import BlocksEditor from './BlocksEditor';
-import { Field, ListToolbar } from './fields';
+import { Field, ImageFocusField, ListToolbar } from './fields';
 
 const CORE_PAGES = new Set([
   'about',
@@ -50,6 +50,11 @@ function CommonFields({ page, patchPage }) {
       </Field>
       <MediaPicker onPick={(url) => patchPage({ heroImage: url })} label="Upload / pick banner image" />
       {page.heroImage ? <img className="admin-thumb" src={page.heroImage} alt="" /> : null}
+      <ImageFocusField
+        value={page.heroImagePosition}
+        onChange={(heroImagePosition) => patchPage({ heroImagePosition })}
+        hint="Banners now start below the nav. Use Faces (top) for people photos."
+      />
       <Field label="Story title">
         <input
           value={page.storyTitle || ''}
@@ -228,7 +233,8 @@ export default function PagesEditor({ draft, setDraft }) {
           intro: 'Dates, places, and stories from Unique Generation Outreach.',
           heroImage: '',
           storyTitle: 'Come be part of it',
-          story: 'Browse events managed from the CMS Events studio.',
+          story:
+            'GHP gatherings mark seasons of fellowship, honour, praise, and blessing. Explore the themes below, or ask us about the next date.',
           cta: { label: 'Contact us', href: '/contact' },
           useSiteEvents: true,
           custom: true,
@@ -256,8 +262,9 @@ export default function PagesEditor({ draft, setDraft }) {
           intro: 'Messages, highlights, and stories on YouTube.',
           heroImage: '',
           storyTitle: 'On the channel',
-          story: 'Videos managed from the CMS YouTube studio.',
-          cta: { label: 'Contact us', href: '/contact' },
+          story:
+            'Messages, gathering highlights, and stories from our YouTube channel — watch with us whenever you need encouragement.',
+          cta: { label: 'Explore gatherings', href: '/gatherings' },
           useSiteVideos: true,
           custom: true,
         },
@@ -656,6 +663,14 @@ export default function PagesEditor({ draft, setDraft }) {
                   onPick={(url) => {
                     const events = [...(page.events || [])];
                     events[i] = { ...ev, image: url };
+                    patchPage({ events });
+                  }}
+                />
+                <ImageFocusField
+                  value={ev.imagePosition}
+                  onChange={(imagePosition) => {
+                    const events = [...(page.events || [])];
+                    events[i] = { ...ev, imagePosition };
                     patchPage({ events });
                   }}
                 />

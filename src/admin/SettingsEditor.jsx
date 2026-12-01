@@ -72,7 +72,7 @@ export default function SettingsEditor({ draft, setDraft }) {
       <div className="admin-card admin-grid">
         <h3 style={{ margin: 0 }}>Social links</h3>
         <div className="admin-grid two">
-          {['facebook', 'instagram', 'youtube', 'twitter'].map((key) => (
+          {['facebook', 'instagram', 'tiktok', 'youtube', 'twitter'].map((key) => (
             <Field key={key} label={key}>
               <input
                 value={social[key] || ''}

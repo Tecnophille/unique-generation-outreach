@@ -17,11 +17,21 @@
   );
 
   --font: 'General Sans', 'GeneralSans-Regular', 'Segoe UI', sans-serif;
+  /* Shared layout tokens — one horizontal content edge site-wide */
+  --gutter: 1.25rem; /* half of the 2.5rem horizontal inset around .wrap */
   --max: 1180px;
+  --prose: 44rem; /* readable line length for copy (left-aligned inside .wrap) */
   --radius: 8px;
   --radius-lg: 20px;
+  --radius-media: 12px;
   --radius-pill: 999px;
+  /* Prefer faces/heads when cover-cropping portrait uploads into landscape frames */
+  --media-position: center top;
+  /* Page banners: anchor to the top of the photo (faces). Media sits below the sticky nav. */
+  --hero-media-position: center top;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --nav-offset: 5.5rem;
+  --fab-size: 2.5rem;
 }
 
 *,
@@ -34,6 +44,7 @@
    animate from the previous page offset. Back-to-top uses smooth explicitly. */
 html {
   scroll-behavior: auto;
+  scroll-padding-top: var(--nav-offset);
 }
 
 body {
@@ -50,6 +61,25 @@ body {
 img {
   max-width: 100%;
   display: block;
+  /* Soft corners on content photos; full-bleed / circular marks override below */
+  border-radius: var(--radius-media);
+}
+
+.hero__media img,
+.page-hero__media img,
+.contact-cta img {
+  border-radius: 0;
+}
+
+.avatar img,
+.avatar--photo img,
+.social-proof__card footer img {
+  border-radius: 50%;
+}
+
+/* Wide nav mark: don't soft-clip the transparent logo canvas */
+.nav__logo {
+  border-radius: 0;
 }
 
 a {
@@ -58,7 +88,9 @@ a {
 }
 
 button,
-input {
+input,
+textarea,
+select {
   font: inherit;
 }
 
@@ -85,16 +117,31 @@ p {
 }
 
 .wrap {
-  width: min(100% - 2.5rem, var(--max));
+  width: min(100% - (2 * var(--gutter)), var(--max));
   margin-inline: auto;
+}
+
+/*
+  Hero, story, and CMS prose sit on the same .wrap left edge as grids/lists.
+  Cap line length on copy — do not shrink/center the container (that insets
+  headings relative to lists and the shared page gutter).
+*/
+.page-hero__content > :is(.page-hero__crumb, .label, h1, .page-hero__intro, p),
+.uniq-story__inner > :is(h2, p),
+.page-blocks__column > :is(h2, p, .uniq-heading, .page-blocks__prose, blockquote, .page-blocks__quote) {
+  max-width: var(--prose);
+  margin-inline: 0;
+  text-align: start;
 }
 
 .section {
   padding-block: 5.5rem;
+  scroll-margin-top: var(--nav-offset);
 }
 
 .section--tight {
   padding-block: clamp(2.75rem, 4.5vw, 3.75rem);
+  scroll-margin-top: var(--nav-offset);
 }
 
 .label {
@@ -112,20 +159,36 @@ p {
 }
 
 .section-head {
-  text-align: center;
-  max-width: 40rem;
-  margin-inline: auto;
+  /* Full .wrap width — left edge matches PageHero / story / lists */
+  display: block;
+  text-align: start;
+  max-width: none;
+  width: 100%;
+  margin-inline: 0 !important;
   margin-bottom: 3rem;
 }
 
-.section-head h2 {
+.section-head .label,
+.section-head h2,
+.section-head p,
+.section-head .section-title,
+.section-head .section-lead {
+  display: block;
+  text-align: start;
+  max-width: var(--prose);
+  margin-inline: 0 !important;
+}
+
+.section-head h2,
+.section-head .section-title {
   font-size: clamp(2rem, 3.6vw, 2.5rem);
   font-weight: 500;
   letter-spacing: -0.02em;
   margin-bottom: 1rem;
 }
 
-.section-head p {
+.section-head p,
+.section-head .section-lead {
   color: var(--muted);
   font-size: 1.05rem;
   line-height: 1.65;
@@ -230,10 +293,16 @@ p {
   border-bottom: 1px solid transparent;
 }
 
-.nav.is-scrolled {
-  background: rgba(249, 247, 245, 0.92);
+.nav.is-scrolled,
+.nav.is-menu-open {
+  background: rgba(249, 247, 245, 0.97);
   backdrop-filter: blur(14px);
   border-bottom-color: var(--line);
+}
+
+/* Flush with page-hero tint — drop the 1px hairline at the nav/hero join */
+.nav.is-scrolled.is-over-hero:not(.is-menu-open) {
+  border-bottom-width: 0;
 }
 
 .nav__inner {
@@ -283,24 +352,62 @@ p {
 }
 
 .nav__toggle {
+  position: relative;
+  z-index: 62;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 5px;
+  width: 2.5rem;
+  height: 2.5rem;
   padding: 0.35rem;
 }
 
 .nav__toggle span {
+  display: block;
   width: 20px;
   height: 1.5px;
+  margin-inline: auto;
   background: #fff;
-  transition: background 0.3s;
+  transform-origin: center;
+  transition:
+    background 0.3s,
+    transform 0.28s var(--ease),
+    opacity 0.2s;
 }
 
-.nav.is-scrolled .nav__toggle span {
+.nav.is-scrolled .nav__toggle span,
+.nav.is-menu-open .nav__toggle span {
   background: var(--ink);
 }
 
+.nav__toggle.is-open span:nth-child(1) {
+  transform: translateY(6.5px) rotate(45deg);
+}
+
+.nav__toggle.is-open span:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0.2);
+}
+
+.nav__toggle.is-open span:nth-child(3) {
+  transform: translateY(-6.5px) rotate(-45deg);
+}
+
+.nav__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 58;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: rgba(20, 18, 16, 0.28);
+  cursor: pointer;
+}
+
 .nav__mobile {
+  position: relative;
+  z-index: 61;
   display: none;
   background: var(--bg);
   border-bottom: 1px solid var(--line);
@@ -326,6 +433,7 @@ p {
   .nav__toggle {
     display: none;
   }
+  .nav__backdrop,
   .nav__mobile {
     display: none !important;
   }
@@ -351,6 +459,8 @@ p {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  /* Home hero stays full-bleed; bias slightly below top so faces clear the nav */
+  object-position: center 28%;
 }
 
 .hero__overlay {
@@ -362,7 +472,7 @@ p {
 .hero__content {
   position: relative;
   z-index: 2;
-  width: min(100% - 2.5rem, 46rem);
+  width: min(100% - (2 * var(--gutter)), 46rem);
   padding-block: 7rem 5rem;
 }
 
@@ -447,7 +557,7 @@ p {
 
 .about__gallery figure {
   margin: 0;
-  border-radius: var(--radius);
+  border-radius: var(--radius-media);
   overflow: hidden;
   aspect-ratio: 4 / 3;
 }
@@ -456,6 +566,7 @@ p {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: var(--media-position);
 }
 
 /* —— Pillars (Sacraments cards) —— */
@@ -479,7 +590,8 @@ p {
 .pillar-card {
   display: flex;
   flex-direction: column;
-  background: var(--bg);
+  /* Paper (not page --bg) so the card’s left edge is visible on the wrap line */
+  background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 1.5rem 1.4rem 1.35rem;
@@ -532,7 +644,7 @@ p {
 }
 
 .gather-card__img {
-  border-radius: var(--radius);
+  border-radius: var(--radius-media);
   overflow: hidden;
   aspect-ratio: 4 / 3;
   margin-bottom: 1rem;
@@ -542,6 +654,7 @@ p {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: var(--media-position);
   transition: transform 0.7s var(--ease);
 }
 
@@ -589,8 +702,16 @@ p {
 
 .section-cta {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  margin-top: 2.5rem;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-top: 2rem;
+  padding-top: 0.25rem;
+}
+
+.section-cta--flush {
+  margin-top: 1.75rem;
 }
 
 /* —— Reflections (Faith split) —— */
@@ -625,7 +746,7 @@ p {
 
 .reflections__media {
   margin: 0;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-media);
   overflow: hidden;
   background: var(--bg-soft);
   max-width: 28rem;
@@ -635,6 +756,7 @@ p {
   width: 100%;
   aspect-ratio: 4 / 5;
   object-fit: cover;
+  object-position: var(--media-position);
   display: block;
 }
 
@@ -655,17 +777,7 @@ p {
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 1.4rem 1.35rem 1.25rem;
-}
-
-.reflection-card__tab {
-  position: absolute;
-  top: 0;
-  left: 1.1rem;
-  width: 0.55rem;
-  height: 1.35rem;
-  background: var(--accent);
-  border-radius: 0 0 3px 3px;
+  padding: 1.25rem 1.35rem 1.2rem;
 }
 
 .reflection-card__date {
@@ -674,8 +786,7 @@ p {
   gap: 0.35rem;
   font-size: 0.82rem;
   color: var(--muted);
-  margin-bottom: 0.65rem;
-  margin-top: 0.35rem;
+  margin-bottom: 0.55rem;
 }
 
 .reflection-card h3 {
@@ -732,12 +843,16 @@ p {
   padding: 0;
   overflow: hidden;
   background: var(--bg-soft);
+  aspect-ratio: 1;
+  flex-shrink: 0;
 }
 
 .avatar--photo img {
   width: 100%;
   height: 100%;
+  aspect-ratio: 1;
   object-fit: cover;
+  object-position: center top;
   display: block;
 }
 
@@ -767,9 +882,16 @@ p {
   margin-bottom: 0.5rem;
 }
 
-.leader p {
+.leader p,
+.leader .expandable {
   color: var(--muted);
   font-size: 0.95rem;
+}
+
+.leader .expandable p {
+  margin: 0;
+  color: inherit;
+  font-size: inherit;
 }
 
 .team-grid {
@@ -810,7 +932,8 @@ p {
   font-size: 1.05rem;
 }
 
-.team-card p {
+.team-card p,
+.team-card .expandable {
   font-size: 0.88rem;
 }
 
@@ -893,7 +1016,113 @@ p {
   font-size: 0.98rem;
 }
 
-/* —— Contact (Faith dual panel) —— */
+/* —— Contact enquiry + Faith dual panel —— */
+.contact-stack {
+  display: grid;
+  gap: 1.75rem;
+}
+
+.contact-enquiry {
+  scroll-margin-top: var(--nav-offset);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: clamp(1.5rem, 3vw, 2.35rem);
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 900px) {
+  .contact-enquiry {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 2.25rem;
+    align-items: start;
+  }
+}
+
+.contact-enquiry__intro .label {
+  display: inline-block;
+  margin-bottom: 0.65rem;
+}
+
+.contact-enquiry__intro h2 {
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  margin-bottom: 0.75rem;
+}
+
+.contact-enquiry__intro p {
+  color: var(--muted);
+  max-width: 28rem;
+}
+
+.enquiry-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.enquiry-form__row {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 640px) {
+  .enquiry-form__row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.enquiry-form__field {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.enquiry-form__field label {
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--ink-soft, var(--ink));
+}
+
+.enquiry-form__field input,
+.enquiry-form__field select,
+.enquiry-form__field textarea {
+  width: 100%;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  background: #fff;
+  color: var(--ink);
+}
+
+.enquiry-form__field textarea {
+  resize: vertical;
+  min-height: 8rem;
+}
+
+.enquiry-form__field input:focus,
+.enquiry-form__field select:focus,
+.enquiry-form__field textarea:focus {
+  outline: 2px solid var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.enquiry-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem 1.1rem;
+  margin-top: 0.25rem;
+}
+
+.enquiry-form__status {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.enquiry-form__status--error {
+  color: #9b3b2e;
+}
+
 .contact-panel {
   display: grid;
   border-radius: var(--radius-lg);
@@ -926,6 +1155,7 @@ p {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: var(--media-position);
   z-index: -2;
 }
 
@@ -1068,7 +1298,7 @@ p {
 
 @media (min-width: 800px) {
   .footer__grid {
-    grid-template-columns: 1.2fr 1fr 1fr 1fr;
+    grid-template-columns: 1.35fr 1fr 1.15fr;
   }
 }
 
@@ -1105,6 +1335,38 @@ p {
 
 .footer a:hover {
   color: var(--ink);
+}
+
+/* Compact brand icons in the footer — not a mid-page social tile grid */
+.footer__social {
+  gap: 0.45rem;
+}
+
+.footer__social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.footer__social-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  flex-shrink: 0;
+  color: var(--ink);
+}
+
+.footer__social-icon svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  display: block;
+}
+
+.footer ul.footer__connect-extra {
+  margin-top: 1.1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
 }
 
 .footer__bottom {
@@ -1229,14 +1491,28 @@ p {
   .boot-screen__logo {
     animation: none;
   }
-}
 
-/* —— Inner page hero —— */
-@media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+
+  .btn:hover,
+  .gather-card:hover .gather-card__img img,
+  .back-to-top {
+    transform: none !important;
+  }
 }
+
+/* —— Inner page hero —— */
 
 .page-shell__body > .section:first-child,
 .page-shell__body > .uniq-story:first-child,
@@ -1245,14 +1521,61 @@ p {
   padding-top: clamp(2.5rem, 5vw, 3.75rem);
 }
 
+.uniq-story,
+.uniq-heading,
+.uniq-quote,
+.page-blocks__section,
+#enquiry {
+  scroll-margin-top: var(--nav-offset);
+}
+
 .page-hero {
+  /* Clear sticky .nav for hero copy; media+tint are full-bleed behind the header */
+  --page-hero-nav-clearance: 4.6rem;
   position: relative;
-  min-height: clamp(20rem, 48vh, 28rem);
-  display: grid;
-  align-items: end;
+  /* Taller frame = gentler cover crop on people photos */
+  min-height: clamp(22rem, 54vh, 34rem);
+  /* Flex (not grid): .wrap margin-inline:auto matches body sections exactly */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
   color: #fff;
   overflow: hidden;
-  padding-top: 5.5rem;
+  padding-top: var(--page-hero-nav-clearance);
+  /* Fallback wash if image is slow; matches overlay top tone */
+  background: #141210;
+}
+
+.page-hero__media {
+  position: absolute;
+  /* Full-bleed under sticky nav — tint stays continuous flush with the header */
+  inset: 0;
+  z-index: 0;
+}
+
+.page-hero__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Prefer faces below the nav band; no scale zoom that clips heads further */
+  object-position: var(--hero-media-position);
+}
+
+/* Full-bleed sibling of media — continuous tint under/flush with the sticky nav.
+   Must NOT nest inside an inset media box with the same top offset (that double-
+   offset left an untinted photo band under the header). */
+.page-hero__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(20, 18, 16, 0.42) 0%,
+    rgba(20, 18, 16, 0.5) var(--page-hero-nav-clearance),
+    rgba(20, 18, 16, 0.58) 55%,
+    rgba(20, 18, 16, 0.72) 100%
+  );
 }
 
 .page-hero--plain .page-hero__overlay {
@@ -1261,34 +1584,10 @@ p {
     linear-gradient(160deg, #1c2438 0%, #2a3148 45%, #1a1f2c 100%);
 }
 
-.page-hero__media {
-  position: absolute;
-  inset: 0;
-}
-
-.page-hero__media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform: scale(1.02);
-}
-
-.page-hero__overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(20, 18, 16, 0.38) 0%,
-    rgba(20, 18, 16, 0.58) 55%,
-    rgba(20, 18, 16, 0.72) 100%
-  );
-}
-
 .page-hero__content {
   position: relative;
   z-index: 2;
   padding-block: 2.75rem 3.25rem;
-  max-width: 46rem;
 }
 
 .page-hero__crumb {
@@ -1322,16 +1621,16 @@ p {
   font-size: clamp(1.02rem, 1.6vw, 1.12rem);
   line-height: 1.65;
   margin: 0;
-  max-width: 38rem;
 }
 
 .back-to-top {
+  /* Park in the viewport corner / page margin so it clears card content */
   position: fixed;
-  right: max(1rem, calc((100vw - var(--max)) / 2));
-  bottom: 1.35rem;
-  z-index: 40;
-  width: 2.75rem;
-  height: 2.75rem;
+  right: max(1rem, calc((100vw - var(--max)) / 2 - var(--fab-size) - 0.75rem));
+  bottom: 1.25rem;
+  z-index: 35;
+  width: var(--fab-size);
+  height: var(--fab-size);
   display: grid;
   place-items: center;
   border-radius: 999px;
@@ -1362,10 +1661,24 @@ p {
   outline: none;
 }
 
+/* When margins are too narrow for an outside park, keep content clear of the FAB */
+@media (max-width: 1280px) {
+  .reflection-cards,
+  .uniq-events {
+    padding-inline-end: calc(var(--fab-size) + 1.25rem);
+  }
+}
+
 @media (max-width: 640px) {
   .back-to-top {
     right: 1rem;
     bottom: 1rem;
+  }
+
+  .reflection-cards,
+  .uniq-events {
+    padding-inline-end: 0;
+    padding-bottom: calc(var(--fab-size) + 1.5rem);
   }
 }
 
@@ -1383,7 +1696,7 @@ p {
 }
 
 .page-extras__body {
-  max-width: 44rem;
+  max-width: var(--prose);
   display: grid;
   gap: 1rem;
   margin-bottom: 2rem;
@@ -1413,16 +1726,40 @@ p {
   background: var(--paper);
 }
 
+.page-extras__card--action {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
 .page-extras__card h3 {
   font-size: 1.1rem;
   margin-bottom: 0.45rem;
   color: var(--olive, var(--ink));
 }
 
+.page-extras__card--action h3 {
+  margin-bottom: 0;
+}
+
 .page-extras__card p {
   color: var(--muted);
   font-size: 0.95rem;
   margin: 0;
+}
+
+.page-extras__card-link {
+  margin-top: auto;
+  padding-top: 0.35rem;
+  font-size: 0.92rem;
+  font-weight: 550;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.page-extras__card-link:hover {
+  color: var(--ink);
 }
 
 .page-extras__cta {
@@ -1458,19 +1795,6 @@ p {
   margin-bottom: 1.65rem;
   letter-spacing: -0.03em;
   text-wrap: balance;
-}
-
-.uniq-story__inner {
-  max-width: 44rem;
-}
-
-/* Narrow reading column: same width for story + all CMS blocks */
-.wrap.uniq-story__inner,
-.wrap.page-blocks__column {
-  width: min(100% - 2.5rem, 44rem);
-  max-width: 44rem;
-  margin-inline: auto;
-  box-sizing: border-box;
 }
 
 .uniq-story__inner h2 {
@@ -1525,23 +1849,31 @@ p {
 
 @media (min-width: 800px) {
   .uniq-milestones {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1100px) {
+  .uniq-milestones {
+    grid-template-columns: repeat(4, 1fr);
   }
 }
 
 .uniq-milestones article {
   border-top: 2px solid var(--accent);
   padding-top: 1rem;
+  min-width: 0;
 }
 
 .uniq-milestones span {
   display: block;
   font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--accent);
   margin-bottom: 0.5rem;
+  overflow-wrap: anywhere;
 }
 
 .uniq-milestones p {
@@ -1562,13 +1894,16 @@ p {
 
 .uniq-gallery figure {
   margin: 0;
+  border-radius: var(--radius-media);
+  overflow: hidden;
 }
 
 .uniq-gallery img {
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
-  border-radius: var(--radius);
+  object-position: var(--media-position);
+  border-radius: var(--radius-media);
 }
 
 .uniq-gallery figcaption {
@@ -1583,17 +1918,26 @@ p {
   border-top: 1px solid var(--line);
 }
 
+/*
+  Titles/leads share the .wrap left edge with PageHero / “How we serve”.
+  Index sits on a narrow gutter column that hangs into the page margin when
+  there is room; otherwise it stacks above the title (still left-aligned).
+*/
 .uniq-pillar {
   display: grid;
-  gap: 0.75rem;
+  grid-template-columns: 1fr;
+  gap: 0.35rem;
   padding-block: 1.75rem;
   border-bottom: 1px solid var(--line);
 }
 
-@media (min-width: 800px) {
+@media (min-width: 1360px) {
   .uniq-pillar {
-    grid-template-columns: 4rem 1fr;
-    gap: 1.5rem;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    column-gap: 1.25rem;
+    /* Hang index into the side margin so the title column starts on the wrap edge */
+    margin-inline-start: calc(-4rem - 1.25rem);
+    width: calc(100% + 4rem + 1.25rem);
   }
 }
 
@@ -1602,6 +1946,13 @@ p {
   font-weight: 600;
   color: var(--accent);
   letter-spacing: 0.08em;
+}
+
+@media (min-width: 1360px) {
+  .uniq-pillar__index {
+    text-align: end;
+    padding-top: 0.35rem;
+  }
 }
 
 .uniq-pillar h3 {
@@ -1618,24 +1969,24 @@ p {
 .uniq-pillar p {
   margin: 0;
   color: var(--muted);
-  max-width: 44rem;
+  max-width: var(--prose);
 }
 
 .uniq-events {
   display: grid;
-  gap: 2rem;
+  gap: 2.25rem;
 }
 
 .uniq-event {
   display: grid;
-  gap: 1.25rem;
-  align-items: center;
+  gap: 1.15rem;
+  align-items: start;
 }
 
 @media (min-width: 900px) {
   .uniq-event {
-    grid-template-columns: 1.05fr 1.2fr;
-    gap: 2rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 2rem;
   }
   .uniq-event:nth-child(even) .uniq-event__media {
     order: 2;
@@ -1643,22 +1994,32 @@ p {
 }
 
 .uniq-event__media {
-  border-radius: var(--radius);
+  border-radius: var(--radius-media);
   overflow: hidden;
-  min-height: 14rem;
+  /* Taller than 3/2 so portrait uploads keep more of the head/shoulders */
+  aspect-ratio: 4 / 3;
+  background: var(--bg-soft);
 }
 
 .uniq-event__media img {
   width: 100%;
   height: 100%;
-  min-height: 14rem;
   object-fit: cover;
+  object-position: var(--media-position);
+}
+
+.uniq-event__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  padding-block: 0.15rem;
 }
 
 .uniq-event__theme {
   color: var(--accent) !important;
   font-weight: 560;
-  margin: 0.35rem 0 0.75rem !important;
+  margin: 0.35rem 0 0.65rem !important;
 }
 
 .uniq-event h3 {
@@ -1672,6 +2033,10 @@ p {
   line-height: 1.65;
 }
 
+.uniq-event__body > p + p {
+  margin-top: 0.65rem;
+}
+
 .uniq-articles {
   display: grid;
   gap: 1.25rem;
@@ -1682,6 +2047,7 @@ p {
   border-radius: var(--radius);
   padding: 1.5rem 1.35rem;
   background: var(--paper);
+  scroll-margin-top: var(--nav-offset);
 }
 
 .uniq-article h3 {
@@ -1689,10 +2055,49 @@ p {
   margin: 0.35rem 0 0.85rem;
 }
 
+.uniq-article__anchor {
+  color: inherit;
+  text-decoration: none;
+}
+
+.uniq-article__anchor:hover,
+.uniq-article__anchor:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .uniq-article p {
   color: var(--ink-soft);
   margin: 0 0 0.85rem;
   line-height: 1.65;
+}
+
+.expandable p,
+.expandable {
+  color: var(--muted);
+  font-size: inherit;
+  line-height: 1.55;
+}
+
+.expandable__toggle {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  margin-top: 0.35rem;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 560;
+  font-size: 0.92rem;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.expandable__toggle:hover,
+.expandable__toggle:focus-visible {
+  color: #4653ad;
+  outline: none;
 }
 
 .uniq-videos {
@@ -1706,7 +2111,7 @@ p {
   }
 
   .uniq-videos--single {
-    grid-template-columns: minmax(0, 44rem);
+    grid-template-columns: minmax(0, var(--prose));
   }
 }
 
@@ -1726,17 +2131,61 @@ p {
   position: relative;
   width: 100%;
   padding-top: 56.25%;
-  border-radius: var(--radius);
+  border-radius: var(--radius-media);
   overflow: hidden;
   background: #1c1916;
 }
 
-.uniq-video__frame iframe {
+.uniq-video__frame iframe,
+.uniq-video__poster {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   border: 0;
+}
+
+.uniq-video__poster {
+  display: block;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  background: #1c1916;
+  color: #fff;
+}
+
+.uniq-video__poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 0;
+  display: block;
+}
+
+.uniq-video__play {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: rgba(35, 31, 27, 0.72);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  pointer-events: none;
+}
+
+.uniq-video__poster:hover .uniq-video__play,
+.uniq-video__poster:focus-visible .uniq-video__play {
+  background: var(--accent);
+  border-color: #fff;
+}
+
+.uniq-video__poster:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
 }
 
 /* Compact nav on many links */
@@ -1812,6 +2261,7 @@ p {
   height: 2.5rem;
   border-radius: 999px;
   object-fit: cover;
+  object-position: var(--media-position);
 }
 
 .social-proof__card footer strong {
@@ -1904,7 +2354,7 @@ p {
   width: 100%;
   height: auto;
   border: 0;
-  border-radius: var(--radius);
+  border-radius: var(--radius-media);
 }
 
 .uniq-embed iframe {
@@ -1913,7 +2363,7 @@ p {
   background: #1c1916;
 }
 
-/* CMS page / homepage blocks — same centered column as StoryBlock (.wrap + max-width) */
+/* CMS page / homepage blocks — same .wrap left edge as StoryBlock / PageHero */
 .page-blocks {
   width: 100%;
   box-sizing: border-box;
@@ -2009,7 +2459,12 @@ p {
   width: 100%;
   aspect-ratio: 1;
   object-fit: cover;
-  border-radius: var(--radius);
+  object-position: var(--media-position);
+  border-radius: var(--radius-media);
+}
+
+.page-blocks__prose img {
+  border-radius: var(--radius-media);
 }
 
 .uniq-resource h3 {

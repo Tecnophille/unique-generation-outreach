@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ease } from './motion';
 
-export default function PageHero({ label, title, intro, image }) {
+export default function PageHero({ label, title, intro, image, imagePosition }) {
   const reduce = useReducedMotion();
 
   return (
@@ -12,13 +12,16 @@ export default function PageHero({ label, title, intro, image }) {
           <motion.img
             src={image}
             alt=""
+            style={imagePosition ? { objectPosition: imagePosition } : undefined}
             initial={reduce ? false : { opacity: 0.55, scale: 1.06 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: reduce ? 0 : 1.15, ease }}
           />
         ) : null}
-        <div className="page-hero__overlay" />
       </div>
+      {/* Sibling of media (not nested): full-bleed tint so it is not double-offset
+          by page-hero__media’s top inset under the sticky nav. */}
+      <div className="page-hero__overlay" aria-hidden="true" />
       <div className="wrap page-hero__content">
         <motion.p
           className="page-hero__crumb"

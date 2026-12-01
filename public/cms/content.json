@@ -1,6 +1,10 @@
 {
   "nav": [
     {
+      "href": "/",
+      "label": "Home"
+    },
+    {
       "href": "/pillars",
       "label": "Pillars"
     },
@@ -27,8 +31,17 @@
     {
       "href": "/contact",
       "label": "Contact"
+    },
+    {
+      "href": "/videos",
+      "label": "Videos"
     }
   ],
+  "seo": {
+    "ogImage": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465423371-hero-hall.jpg",
+    "titleTemplate": "%s · Unique Generation Outreach",
+    "defaultDescription": ""
+  },
   "faqs": [
     {
       "a": "Unique Generation Outreach is an initiative dedicated to promoting unity, empowering individuals, creating opportunities, and inspiring positive transformation across communities — rooted in faith, service, and purposeful leadership.",
@@ -54,6 +67,7 @@
   "hero": {
     "badge": "Gathered for purpose and service",
     "image": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465423371-hero-hall.jpg",
+    "eyebrow": "Unique Generation",
     "support": "Unique Generation Outreach promotes unity, creates opportunities, and inspires transformation across communities — through faith, service, and purposeful leadership.",
     "headline": "A place to unite, empower, and walk in faith.",
     "primaryCta": {
@@ -63,8 +77,7 @@
     "secondaryCta": {
       "href": "/contact",
       "label": "Get in touch"
-    },
-    "eyebrow": "Unique Generation"
+    }
   },
   "about": {
     "cta": {
@@ -86,7 +99,7 @@
   "pages": {
     "faq": {
       "cta": {
-        "href": "/contact",
+        "href": "/contact?topic=general-enquiries#enquiry",
         "label": "Send a message"
       },
       "intro": "Clear responses about who we are, how GHP works, and how you can serve or partner.",
@@ -94,7 +107,8 @@
       "story": "If your question is not listed, reach out. We would rather talk with you than leave you guessing.",
       "title": "Answers before you ask",
       "heroImage": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465417283-community-white.jpg",
-      "storyTitle": "Still unsure?"
+      "storyTitle": "Still unsure?",
+      "heroImagePosition": "center top"
     },
     "about": {
       "cta": {
@@ -136,9 +150,80 @@
         {
           "text": "A growing team stewarding programmes, volunteering, and partnership across cities.",
           "year": "Today"
+        },
+        {
+          "text": "Bold Voice TV and public platforms that amplify faith, leadership, and community stories across the mission.",
+          "year": "Bold Voices"
         }
       ],
-      "storyTitle": "Who we are"
+      "storyTitle": "Who we are",
+      "heroImagePosition": "center top"
+    },
+    "events": {
+      "label": "Events",
+      "title": "GHP gatherings & seasons",
+      "intro": "Dates, places, and stories from Unique Generation Outreach.",
+      "heroImage": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465423371-hero-hall.jpg",
+      "storyTitle": "Come be part of it",
+      "story": "GHP gatherings mark seasons of fellowship, honour, praise, and blessing. Explore the themes below, or ask us about the next date.",
+      "cta": {
+        "href": "/contact",
+        "label": "Ask about the next gathering"
+      },
+      "useSiteEvents": false,
+      "custom": true,
+      "status": "published",
+      "events": [
+        {
+          "name": "Koinonia",
+          "year": "2022",
+          "image": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465421180-ghp-koinonia.jpg",
+          "story": "Koinonia called us back to shared life — not attendance alone, but belonging. We learned again that the body thrives when no one walks alone.",
+          "theme": "Fellowship & belonging",
+          "imagePosition": "center 12%"
+        },
+        {
+          "name": "Kavod",
+          "year": "2024",
+          "image": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465420329-ghp-kavod.jpg",
+          "story": "Kavod lifted our eyes to honour — honouring God, honouring one another, and restoring dignity in how we speak, serve, and lead.",
+          "theme": "Honour & reverence",
+          "imagePosition": "center top"
+        },
+        {
+          "name": "Shabach",
+          "year": "2025",
+          "image": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465422212-ghp-shabach.jpg",
+          "story": "Shabach made room for joyful praise — celebration as warfare, gratitude as witness, and creativity as an offering.",
+          "theme": "Praise & celebration",
+          "imagePosition": "center top"
+        },
+        {
+          "name": "Berakah",
+          "year": "2026",
+          "image": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465419148-ghp-berakah.jpg",
+          "story": "Berakah looks ahead to blessing that multiplies — opportunities that overflow into families, cities, and the next generation.",
+          "theme": "Blessing & increase",
+          "imagePosition": "center top"
+        }
+      ],
+      "heroImagePosition": "center top"
+    },
+    "videos": {
+      "cta": {
+        "label": "Explore gatherings",
+        "href": "/gatherings"
+      },
+      "intro": "Messages, highlights, and stories on YouTube.",
+      "label": "Videos",
+      "story": "Messages, gathering highlights, and stories from our YouTube channel — watch with us whenever you need encouragement.",
+      "title": "Watch with us",
+      "custom": true,
+      "status": "published",
+      "heroImage": "",
+      "storyTitle": "On the channel",
+      "useSiteVideos": true,
+      "heroImagePosition": "center top"
     },
     "contact": {
       "cta": {
@@ -147,7 +232,7 @@
       },
       "intro": "Volunteer, partner, pray, or ask about gatherings — tell us what is on your heart.",
       "label": "Contact",
-      "story": "Official email and phone will replace the placeholders below as soon as they are confirmed. Until then, use the form and the channels listed in the CMS contact fields.",
+      "story": "Email us, call when you can, or subscribe below — we read every note about volunteering, partnership, gatherings, and prayer.",
       "title": "We are listening",
       "channels": [
         {
@@ -164,7 +249,8 @@
         }
       ],
       "heroImage": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465412880-about-leadership-line.jpg",
-      "storyTitle": "Ways to reach us"
+      "storyTitle": "Ways to reach us",
+      "heroImagePosition": "center top"
     },
     "pillars": {
       "cta": {
@@ -208,7 +294,8 @@
       "story": "Every programme, gathering, and partnership is filtered through these pillars. They help our coordinators, volunteers, and partners stay aligned — whether we are hosting GHP, mentoring leaders, or opening doors of opportunity.",
       "title": "The commitments that carry our mission",
       "heroImage": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465413764-about-music.jpg",
-      "storyTitle": "How we serve"
+      "storyTitle": "How we serve",
+      "heroImagePosition": "center top"
     },
     "gatherings": {
       "cta": {
@@ -225,32 +312,37 @@
           "year": "2022",
           "image": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465421180-ghp-koinonia.jpg",
           "story": "Koinonia called us back to shared life — not attendance alone, but belonging. We learned again that the body thrives when no one walks alone.",
-          "theme": "Fellowship & belonging"
+          "theme": "Fellowship & belonging",
+          "imagePosition": "center 12%"
         },
         {
           "name": "Kavod",
           "year": "2024",
           "image": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465420329-ghp-kavod.jpg",
           "story": "Kavod lifted our eyes to honour — honouring God, honouring one another, and restoring dignity in how we speak, serve, and lead.",
-          "theme": "Honour & reverence"
+          "theme": "Honour & reverence",
+          "imagePosition": "center top"
         },
         {
           "name": "Shabach",
           "year": "2025",
           "image": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465422212-ghp-shabach.jpg",
           "story": "Shabach made room for joyful praise — celebration as warfare, gratitude as witness, and creativity as an offering.",
-          "theme": "Praise & celebration"
+          "theme": "Praise & celebration",
+          "imagePosition": "center top"
         },
         {
           "name": "Berakah",
           "year": "2026",
           "image": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465419148-ghp-berakah.jpg",
           "story": "Berakah looks ahead to blessing that multiplies — opportunities that overflow into families, cities, and the next generation.",
-          "theme": "Blessing & increase"
+          "theme": "Blessing & increase",
+          "imagePosition": "center top"
         }
       ],
       "heroImage": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465423371-hero-hall.jpg",
-      "storyTitle": "Why we gather"
+      "storyTitle": "Why we gather",
+      "heroImagePosition": "center top"
     },
     "leadership": {
       "cta": {
@@ -276,7 +368,8 @@
       "story": "Unique Generation Outreach is led with pastoral heart and operational clarity. Roles span cities in Nigeria and the diaspora so programmes are coordinated, communicated, and delivered with excellence.",
       "title": "Stewards of the mission",
       "heroImage": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465416031-bold-voice-leaders.jpg",
-      "storyTitle": "How leadership works here"
+      "storyTitle": "How leadership works here",
+      "heroImagePosition": "center top"
     },
     "reflections": {
       "cta": {
@@ -285,7 +378,7 @@
       },
       "intro": "Reflections for Unique Generation Outreach — longer than a homepage teaser, written to sit with you through the week.",
       "label": "Reflections",
-      "story": "These reflections connect faith to ordinary courage: work, family, leadership, and community. Replace samples with official teachings anytime in the CMS.",
+      "story": "These reflections connect faith to ordinary courage: work, family, leadership, and community. Sit with one this week and let it shape how you serve.",
       "title": "Word for the journey",
       "articles": [
         {
@@ -305,16 +398,48 @@
         }
       ],
       "heroImage": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465414710-about-worship.jpg",
-      "storyTitle": "A space to listen"
+      "storyTitle": "A space to listen",
+      "heroImagePosition": "center top"
+    },
+    "resources": {
+      "label": "Resources",
+      "title": "Resources & downloads",
+      "intro": "Guides and materials from Unique Generation Outreach.",
+      "heroImage": "",
+      "storyTitle": "Take something with you",
+      "story": "Practical guides and downloads for volunteering, gatherings, and walking out the mission in daily life. New materials appear here as they are ready.",
+      "cta": {
+        "label": "Get in touch",
+        "href": "/contact"
+      },
+      "useSiteResources": true,
+      "status": "published",
+      "custom": true,
+      "heroImagePosition": "center top"
     }
   },
+  "events": [],
+  "footer": {
+    "blurb": "",
+    "copyright": ""
+  },
+  "social": {
+    "twitter": "",
+    "youtube": "https://www.youtube.com/@UniquegenerationTv-wy5yh",
+    "facebook": "https://www.facebook.com/UniqueGenerationOutreach",
+    "instagram": "https://www.instagram.com/uniquegenerationoutreach/",
+    "tiktok": "https://www.tiktok.com/@uniquegenerationoutreach"
+  },
+  "socialDefaultsV1": true,
+  "videos": [],
   "contact": {
     "cta": "Reach out to us",
     "body": "Have a question, a need, or something on your heart? We’re here to listen. Feel free to reach out — we’ll take the time to respond with care.",
+    "email": "contact@uniquegenerationoutreach.org",
     "title": "Let’s stay in touch",
     "skyImage": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465423371-hero-hall.jpg",
     "newsletter": {
-      "body": "Subscribe to receive the latest updates when contact details are confirmed.",
+      "body": "Subscribe for news, reflections, and gathering updates from Unique Generation Outreach.",
       "features": [
         {
           "text": "Receive news and reflections as they are published.",
@@ -329,7 +454,7 @@
       "titleBefore": "Join our "
     },
     "placeholders": {
-      "email": "Contact email coming soon",
+      "email": "contact@uniquegenerationoutreach.org",
       "phone": "Phone number coming soon"
     }
   },
@@ -371,28 +496,34 @@
       "title": "Volunteering"
     }
   ],
-  "updatedAt": "2026-11-23T20:23:50.324Z",
+  "partners": [],
+  "redirects": [],
+  "resources": [],
+  "updatedAt": "2026-11-30T08:34:08.598Z",
   "gatherings": [
     {
       "tag": "GHP",
       "name": "Koinonia",
       "year": "2022",
       "image": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465421180-ghp-koinonia.jpg",
-      "theme": "Fellowship & belonging"
+      "theme": "Fellowship & belonging",
+      "imagePosition": "center 12%"
     },
     {
       "tag": "GHP",
       "name": "Kavod",
       "year": "2024",
       "image": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465420329-ghp-kavod.jpg",
-      "theme": "Honour & reverence in community life"
+      "theme": "Honour & reverence in community life",
+      "imagePosition": "center top"
     },
     {
       "tag": "GHP",
       "name": "Shabach",
       "year": "2025",
       "image": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465422212-ghp-shabach.jpg",
-      "theme": "Praise, celebration, and shared joy"
+      "theme": "Praise, celebration, and shared joy",
+      "imagePosition": "center top"
     }
   ],
   "leadership": [
@@ -400,129 +531,122 @@
       "bio": "Leader Daniel Ajuruchukwu is a clergyman, public speaker, entrepreneur, and visionary leader committed to faith, service, and community development. He serves as the Priest-in-Charge of Will of God Sabbath Mission and is the Convener of Unique Generation Outreach. Passionate about leadership, human development, and social impact, he is committed to building a society where individuals are empowered to discover their potential. A devoted family man, he believes in purposeful leadership, selfless service, strong family values, and creating lasting opportunities for present and future generations.",
       "name": "Leader Daniel Ajuruchukwu",
       "role": "Convener",
+      "photo": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465418081-convener.jpg",
       "titles": "Clergyman · Public Speaker · Entrepreneur · Priest-in-Charge, Will of God Sabbath Mission",
       "featured": true,
       "location": null,
-      "photo": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465418081-convener.jpg"
+      "photoPosition": "center top"
     },
     {
       "bio": "A clergyman committed to faith, service, leadership, and community development. He contributes to the organisation’s administrative activities, supporting effective coordination, teamwork, and the smooth implementation of its initiatives.",
       "name": "Oguaju Soromkelechi Victor",
       "role": "Administrative Coordinator 1",
+      "photo": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465430546-team-sorom.jpg",
       "titles": "Clergyman",
       "location": "Port Harcourt, Rivers State, Nigeria",
-      "photo": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465430546-team-sorom.jpg"
+      "photoPosition": "center top"
     },
     {
       "bio": "An entrepreneur with interest in business development, leadership, and creating opportunities. She supports the organisation’s administrative structure and coordination efforts, committed to teamwork and positive social impact.",
       "name": "Sunday Hope Anulika",
       "role": "Administrative Coordinator 2",
+      "photo": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465427533-team-hope.jpg",
       "titles": "Entrepreneur",
       "location": "Abuja, Nigeria",
-      "photo": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465427533-team-hope.jpg"
+      "photoPosition": "center top"
     },
     {
       "bio": "A dynamic professional with a Master’s in Food Engineering. She strengthens administrative structure, coordinates communications, maintains records, and supports programme implementation.",
       "name": "Ing. Cynthia Uloma Offor",
       "role": "Secretary",
+      "photo": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465426804-team-cynthia.jpg",
       "titles": "Project Management Professional · R&D Specialist · Administrator",
       "location": "Lagos, Nigeria",
-      "photo": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465426804-team-cynthia.jpg"
+      "photoPosition": "center top"
     },
     {
       "bio": "A student nurse and mental health practitioner passionate about healthcare and human development. He supports administrative and documentation activities alongside the Secretary.",
       "name": "Oziomachukwu Amaefula",
       "role": "Assistant Secretary",
+      "photo": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465429837-team-ozioma.jpg",
       "titles": "Student Nurse · Mental Health Practitioner",
       "location": "United Kingdom",
-      "photo": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465429837-team-ozioma.jpg"
+      "photoPosition": "center top"
     },
     {
       "bio": "A music producer and musician who oversees stage presentations and event operations, bringing creative experience to programmes and public engagements.",
       "name": "Ifeanyi Daniel",
       "role": "Director of Stage Management & Events",
+      "photo": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465428389-team-ifeanyi.jpg",
       "titles": "Music Producer · Musician",
       "location": "Lagos, Nigeria",
-      "photo": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465428389-team-ifeanyi.jpg"
+      "photoPosition": "center top"
     },
     {
       "bio": "A sound engineer contributing to creative direction — using technical and artistic expertise to enhance communication, storytelling, and audience engagement.",
       "name": "Chibuike Henry Vincent",
       "role": "Creative Director",
+      "photo": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465425220-team-chibuike.jpg",
       "titles": "Sound Engineer",
       "location": "Lagos State, Nigeria",
-      "photo": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465425220-team-chibuike.jpg"
+      "photoPosition": "center top"
     },
     {
       "bio": "Coordinates official engagements, event arrangements, and protocol-related activities with professionalism and teamwork.",
       "name": "Okafor Chukwunwem",
       "role": "Director of Protocol",
+      "photo": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465429186-team-okafor.jpg",
       "titles": "Solar Energy Entrepreneur",
       "location": "Lagos, Nigeria",
-      "photo": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465429186-team-okafor.jpg"
+      "photoPosition": "center top"
     },
     {
       "bio": "Supports volunteer engagement and coordination, fostering a culture of service that advances empowerment, unity, and community transformation.",
       "name": "Dr. Cosmic Macduff",
       "role": "Volunteers Coordinator",
+      "photo": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465426054-team-cosmic.jpg",
       "titles": "Entrepreneur · Author · Public Speaker · MD, Macversity Group",
       "location": "Lagos, Nigeria",
-      "photo": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465426054-team-cosmic.jpg"
+      "photoPosition": "center top"
     },
     {
       "bio": "Supports information and communication activities — disseminating public awareness of programmes, objectives, and initiatives.",
       "name": "Ojugbana Chukwuka Bobby",
       "role": "Director of Information",
+      "photo": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465424458-team-bobby.jpg",
       "titles": "Entrepreneur — Building Materials",
       "location": "Lagos, Nigeria",
-      "photo": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465424458-team-bobby.jpg"
+      "photoPosition": "center top"
     },
     {
       "bio": "Contributes professional expertise and strategic insight toward developmental goals. Leadership philosophy anchored in excellence, innovation, collaboration, and lasting impact.",
       "name": "Engr. Dr. Odinaka Bruno Chinedu",
       "role": "Special Adviser on Development",
       "titles": "Engineer · Entrepreneur · MD/CEO, B-CIJVAL Engineering Services Ltd.",
-      "location": null
+      "location": null,
+      "photoPosition": "center top"
     }
   ],
   "reflections": [
     {
-      "date": "Sample · GHP",
+      "date": "GHP · Koinonia",
       "title": "Koinonia — walking together",
       "excerpt": "Fellowship is more than gathering. It is choosing one another — sharing burdens, celebrating victories, and building a community where no one walks alone."
     },
     {
-      "date": "Sample · GHP",
+      "date": "GHP · Kavod",
       "title": "Kavod — honour that lifts",
       "excerpt": "True honour recognises the dignity placed in every person. When we lift others, we strengthen the fabric of our families and cities."
     },
     {
-      "date": "Sample · GHP",
+      "date": "GHP · Berakah",
       "title": "Berakah — living as a blessing",
       "excerpt": "Blessing is meant to move through us. Opportunity, service, and kindness become seeds of transformation for the next generation."
     }
   ],
-  "reflectionsImage": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465414710-about-worship.jpg",
-  "events": [],
-  "videos": [],
-  "announcements": [],
   "testimonials": [],
-  "partners": [],
-  "redirects": [],
-  "seo": {
-    "titleTemplate": "%s · Unique Generation Outreach",
-    "defaultDescription": "",
-    "ogImage": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465423371-hero-hall.jpg"
-  },
-  "social": {
-    "facebook": "",
-    "instagram": "",
-    "youtube": "",
-    "twitter": ""
-  },
-  "footer": {
-    "blurb": "",
-    "copyright": ""
-  },
-  "resources": []
+  "announcements": [],
+  "reflectionsImage": "https://qbiizpnbhqezyflfehze.supabase.co/storage/v1/object/public/ugo-media/uploads/1795465414710-about-worship.jpg",
+  "videoPlacementV2": true,
+  "publicCopyRepairsV1": 2
 }
