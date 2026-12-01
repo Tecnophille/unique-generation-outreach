@@ -14,6 +14,11 @@ dist-ssr
 .env
 .env.*
 !.env.example
+migration-in/tables/*
+!migration-in/tables/.gitkeep
+migration-in/media/*
+!migration-in/media/.gitkeep
+migration-out/
 .vercel
 data/pglite
 data/*.db
