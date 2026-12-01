@@ -12,7 +12,7 @@ export function ensureReady() {
       for (const warning of warnings) console.warn(`[config] ${warning}`);
       if (process.env.VERCEL && !config.databaseUrl) {
         throw new Error(
-          'Supabase/Postgres URL required on Vercel. Set CMS_DATABASE_URL or DATABASE_URL.',
+          'Database URL required on Vercel. Set CMS_DATABASE_URL or DATABASE_URL (Supabase Postgres).',
         );
       }
       ensureUploadsDir();

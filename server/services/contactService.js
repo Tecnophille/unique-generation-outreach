@@ -19,11 +19,18 @@ export async function createMessage(input = {}) {
     throw err;
   }
 
-  const rows = await sql(
+  await sql(
     `insert into contact_messages (name, email, phone, subject, message, source)
-     values ($1, $2, $3, $4, $5, $6)
-     returning id, name, email, phone, subject, message, source, status, created_at`,
+     values ($1, $2, $3, $4, $5, $6)`,
     [name, email, phone, subject, message, source],
+  );
+  const rows = await sql(
+    `select id, name, email, phone, subject, message, source, status, created_at
+     from contact_messages
+     where email = $1 and message = $2
+     order by id desc
+     limit 1`,
+    [email, message],
   );
   return rows[0];
 }
@@ -39,27 +46,29 @@ export async function listMessages(limit = 50) {
 }
 
 export async function markRead(id) {
-  const rows = await sql(
+  await sql(
     `update contact_messages
      set status = 'read', read_at = coalesce(read_at, now())
-     where id = $1
-     returning id, status, read_at`,
+     where id = $1`,
+    [id],
+  );
+  const rows = await sql(
+    `select id, status, read_at from contact_messages where id = $1 limit 1`,
     [id],
   );
   return rows[0] || null;
 }
 
 export async function deleteMessage(id) {
-  const rows = await sql(
-    `delete from contact_messages where id = $1 returning id`,
-    [id],
-  );
-  return rows[0] || null;
+  const rows = await sql(`select id from contact_messages where id = $1 limit 1`, [id]);
+  if (!rows.length) return null;
+  await sql(`delete from contact_messages where id = $1`, [id]);
+  return rows[0];
 }
 
 export async function countUnread() {
   const rows = await sql(
-    `select count(*)::int as count from contact_messages where status = 'new'`,
+    `select count(*) as count from contact_messages where status = 'new'`,
   );
-  return rows[0]?.count || 0;
+  return Number(rows[0]?.count) || 0;
 }

@@ -53,13 +53,13 @@ export async function ensureContent() {
   };
   seed.updatedAt = new Date().toISOString();
   await sql(
-    `insert into site_content (id, payload, updated_at) values (1, $1::jsonb, now())`,
+    `insert into site_content (id, payload, updated_at) values (1, $1, now())`,
     [toJsonb(seed)],
   );
-  await sql(
-    `insert into content_revisions (payload, note) values ($1::jsonb, $2)`,
-    [toJsonb(seed), 'Initial seed'],
-  );
+  await sql(`insert into content_revisions (payload, note) values ($1, $2)`, [
+    toJsonb(seed),
+    'Initial seed',
+  ]);
   mirrorToDisk(seed);
   console.log('[content] seeded site_content from public/cms/content.json');
   return seed;
@@ -108,18 +108,24 @@ export async function saveContent(payload, adminId = null, note = 'CMS save') {
     ...preparePublicContent({ ...payload, updatedAt: new Date().toISOString() }),
     publicCopyRepairsV1: PUBLIC_COPY_REPAIR_VERSION,
   };
-  await sql(
-    `insert into site_content (id, payload, updated_at, updated_by)
-     values (1, $1::jsonb, now(), $2)
-     on conflict (id) do update set
-       payload = excluded.payload,
-       updated_at = now(),
-       updated_by = excluded.updated_by`,
-    [toJsonb(next), adminId],
-  );
+  const existing = await sql('select id from site_content where id = 1');
+  if (existing.length) {
+    await sql(
+      `update site_content
+       set payload = $1, updated_at = now(), updated_by = $2
+       where id = 1`,
+      [toJsonb(next), adminId],
+    );
+  } else {
+    await sql(
+      `insert into site_content (id, payload, updated_at, updated_by)
+       values (1, $1, now(), $2)`,
+      [toJsonb(next), adminId],
+    );
+  }
   await sql(
     `insert into content_revisions (payload, note, created_by)
-     values ($1::jsonb, $2, $3)`,
+     values ($1, $2, $3)`,
     [toJsonb(next), note, adminId],
   );
   mirrorToDisk(next);

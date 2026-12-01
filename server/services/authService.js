@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
-import { sql } from '../db/index.js';
+import { dbDialect, sql } from '../db/index.js';
 import { config } from '../config.js';
 
 export async function ensureAdmin() {
@@ -10,12 +10,12 @@ export async function ensureAdmin() {
 
   if (!existing.length) {
     const hash = await bcrypt.hash(config.defaultAdmin.password, 12);
-    const rows = await sql(
-      `insert into admins (email, name, password_hash)
-       values ($1, $2, $3)
-       returning id, email, name`,
-      [email, name, hash],
-    );
+    await sql(`insert into admins (email, name, password_hash) values ($1, $2, $3)`, [
+      email,
+      name,
+      hash,
+    ]);
+    const rows = await sql('select id, email, name from admins where email = $1 limit 1', [email]);
     console.log(`[auth] seeded admin ${email}`);
     return rows[0];
   }
@@ -46,7 +46,9 @@ export async function ensureAdmin() {
 
 export async function login(email, password) {
   const rows = await sql('select * from admins where email = $1 limit 1', [
-    String(email || config.defaultAdmin.email).trim().toLowerCase(),
+    String(email || config.defaultAdmin.email)
+      .trim()
+      .toLowerCase(),
   ]);
   const admin = rows[0];
   if (!admin) return null;
@@ -55,10 +57,14 @@ export async function login(email, password) {
 
   const token = crypto.randomBytes(32).toString('hex');
   const expires = new Date(Date.now() + config.sessionDays * 24 * 60 * 60 * 1000);
+  const expiresValue =
+    dbDialect() === 'mysql'
+      ? expires.toISOString().slice(0, 19).replace('T', ' ')
+      : expires.toISOString();
   await sql(`insert into sessions (token, admin_id, expires_at) values ($1, $2, $3)`, [
     token,
     admin.id,
-    expires.toISOString(),
+    expiresValue,
   ]);
   return {
     token,
