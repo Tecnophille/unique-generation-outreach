@@ -22,11 +22,36 @@ const siteUrl = (process.env.SITE_URL || process.env.APP_ORIGIN || '').replace(/
 const adminPasswordFromEnv = Boolean(process.env.CMS_ADMIN_PASSWORD?.trim());
 const defaultPassword = process.env.CMS_ADMIN_PASSWORD?.trim() || 'ugoadmin2026';
 const databaseUrl = resolveDatabaseUrl();
-const supabaseUrl = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || '';
+const dbTarget = describeDbTarget(databaseUrl);
+
+function isPlaceholderValue(val) {
+  const s = String(val || '').trim().toLowerCase();
+  if (!s) return true;
+  return (
+    s.includes('xxxx.supabase.co') ||
+    s.includes('your_project_ref') ||
+    s.includes('your-service-role-key') ||
+    s === '[sensitive]' ||
+    s === '[redacted]'
+  );
+}
+
+const rawSupabaseUrl = (process.env.SUPABASE_URL || '').trim().replace(/\/$/, '');
+const rawSupabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || '';
+const supabaseUrl = isPlaceholderValue(rawSupabaseUrl) ? '' : rawSupabaseUrl;
+const supabaseServiceKey = isPlaceholderValue(rawSupabaseKey) ? '' : rawSupabaseKey;
 const supabaseBucket = process.env.SUPABASE_STORAGE_BUCKET?.trim() || 'ugo-media';
-const useSupabaseStorage = Boolean(supabaseUrl && supabaseServiceKey);
+const hasSupabaseStorageCreds = Boolean(supabaseUrl && supabaseServiceKey);
 const onVercel = process.env.VERCEL === '1' || Boolean(process.env.VERCEL_ENV);
+const mediaStorageEnv = (process.env.MEDIA_STORAGE || '').trim().toLowerCase();
+// On Namecheap/cPanel MySQL (non-Vercel), prefer persistent local disk by default
+// unless MEDIA_STORAGE=supabase is explicitly requested.
+const useSupabaseStorage =
+  mediaStorageEnv === 'local'
+    ? false
+    : mediaStorageEnv === 'supabase'
+      ? hasSupabaseStorageCreds
+      : hasSupabaseStorageCreds && (onVercel || dbTarget !== 'mysql');
 
 export const config = {
   nodeEnv,
@@ -35,10 +60,11 @@ export const config = {
   port: Number(process.env.PORT || (isProd || onVercel ? 8080 : 5173)),
   host: process.env.HOST || '0.0.0.0',
   databaseUrl,
-  dbTarget: describeDbTarget(databaseUrl),
+  dbTarget,
   supabaseUrl,
   supabaseServiceKey,
   supabaseBucket,
+  hasSupabaseStorageCreds,
   useSupabaseStorage,
   siteUrl,
   corsOrigins,

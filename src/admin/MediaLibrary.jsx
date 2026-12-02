@@ -36,7 +36,10 @@ export default function MediaLibrary({ onStatus, onError }) {
           credentials: 'include',
           body,
         });
-        if (!res.ok) throw new Error('Upload failed');
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.error || `Upload failed (HTTP ${res.status})`);
+        }
       }
       await load();
       onStatus?.(`Uploaded ${files.length} file(s)`);

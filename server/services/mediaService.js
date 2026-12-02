@@ -1,16 +1,65 @@
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { sql } from '../db/index.js';
 import { config } from '../config.js';
 
+const EXT_TO_MIME = {
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.jfif': 'image/jpeg',
+  '.png': 'image/png',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp',
+  '.avif': 'image/avif',
+  '.svg': 'image/svg+xml',
+  '.heic': 'image/heic',
+  '.heif': 'image/heif',
+  '.bmp': 'image/bmp',
+  '.ico': 'image/x-icon',
+};
+
+export function resolveImageMime(file) {
+  const raw = String(file?.mimetype || '').trim().toLowerCase();
+  if (raw.startsWith('image/')) return raw.slice(0, 120);
+  const ext = path.extname(String(file?.originalname || '')).toLowerCase();
+  return EXT_TO_MIME[ext] || 'image/jpeg';
+}
+
+export function buildSafeFilename(originalname) {
+  const raw = String(originalname || 'upload.jpg');
+  const ext = path.extname(raw).replace(/[^a-zA-Z0-9.]/g, '').slice(0, 16);
+  const base = path
+    .basename(raw, path.extname(raw))
+    .replace(/[^a-zA-Z0-9._-]/g, '_')
+    .replace(/_+/g, '_')
+    .slice(0, 140) || 'image';
+  const rand = crypto.randomBytes(3).toString('hex');
+  return `${Date.now()}-${rand}-${base}${ext}`;
+}
+
 export function ensureUploadsDir() {
-  if (config.useSupabaseStorage) return;
+  if (config.onVercel) return;
   fs.mkdirSync(config.uploadsDir, { recursive: true });
 }
 
+function saveToLocalDisk(file) {
+  ensureUploadsDir();
+  const body = file.buffer || (file.path ? fs.readFileSync(file.path) : null);
+  if (!body) {
+    const err = new Error('Missing upload body');
+    err.status = 400;
+    throw err;
+  }
+  const filename = file.filename || buildSafeFilename(file.originalname);
+  if (!file.filename) {
+    fs.writeFileSync(path.join(config.uploadsDir, filename), body);
+  }
+  return { filename, url: `/uploads/${filename}` };
+}
+
 async function uploadToSupabase(file) {
-  const safe = String(file.originalname || 'upload.bin').replace(/[^a-zA-Z0-9._-]/g, '_');
-  const filename = `${Date.now()}-${safe}`;
+  const filename = buildSafeFilename(file.originalname);
   const objectPath = `uploads/${filename}`;
   const endpoint = `${config.supabaseUrl}/storage/v1/object/${config.supabaseBucket}/${objectPath}`;
 
@@ -26,16 +75,18 @@ async function uploadToSupabase(file) {
     headers: {
       Authorization: `Bearer ${config.supabaseServiceKey}`,
       apikey: config.supabaseServiceKey,
-      'Content-Type': file.mimetype || 'application/octet-stream',
+      'Content-Type': resolveImageMime(file),
       'x-upsert': 'true',
     },
     body,
+    signal: AbortSignal.timeout(10_000),
   });
 
   if (!res.ok) {
     const detail = await res.text().catch(() => '');
     const err = new Error(`Supabase Storage upload failed (${res.status}): ${detail.slice(0, 200)}`);
     err.status = 502;
+    err.expose = true;
     throw err;
   }
 
@@ -48,31 +99,25 @@ export async function recordUpload(file, adminId = null) {
   let url;
 
   if (config.useSupabaseStorage) {
-    ({ filename, url } = await uploadToSupabase(file));
-  } else {
-    if (!file.filename && file.buffer) {
-      // memory upload without supabase — write to local disk
-      ensureUploadsDir();
-      const safe = String(file.originalname || 'upload.bin').replace(/[^a-zA-Z0-9._-]/g, '_');
-      filename = `${Date.now()}-${safe}`;
-      fs.writeFileSync(path.join(config.uploadsDir, filename), file.buffer);
-    } else {
-      filename = file.filename;
+    try {
+      ({ filename, url } = await uploadToSupabase(file));
+    } catch (err) {
+      if (config.onVercel) throw err;
+      console.warn('[media] Supabase upload failed, falling back to local disk:', err?.message || err);
+      ({ filename, url } = saveToLocalDisk(file));
     }
-    url = `/uploads/${filename}`;
+  } else {
+    ({ filename, url } = saveToLocalDisk(file));
   }
+
+  const originalName = String(file.originalname || filename).slice(0, 250);
+  const mimeType = resolveImageMime(file);
+  const sizeBytes = Number(file.size || file.buffer?.length || 0);
 
   await sql(
     `insert into media_assets (filename, original_name, url, mime_type, size_bytes, uploaded_by)
      values ($1, $2, $3, $4, $5, $6)`,
-    [
-      filename,
-      file.originalname || '',
-      url,
-      file.mimetype || 'image/jpeg',
-      file.size || file.buffer?.length || 0,
-      adminId,
-    ],
+    [filename, originalName, url, mimeType, sizeBytes, adminId],
   );
   const rows = await sql(
     `select id, filename, original_name, url, mime_type, size_bytes, created_at
@@ -120,7 +165,11 @@ export async function deleteMedia(id) {
     throw err;
   }
 
-  if (config.useSupabaseStorage && asset.filename) {
+  const isLocalAsset = String(asset.url || '').startsWith('/uploads/');
+  if (isLocalAsset && asset.filename) {
+    const full = path.join(config.uploadsDir, asset.filename);
+    if (fs.existsSync(full)) fs.unlinkSync(full);
+  } else if (config.hasSupabaseStorageCreds && asset.filename) {
     const objectPath = `uploads/${asset.filename}`;
     const endpoint = `${config.supabaseUrl}/storage/v1/object/${config.supabaseBucket}/${objectPath}`;
     await fetch(endpoint, {
@@ -129,6 +178,7 @@ export async function deleteMedia(id) {
         Authorization: `Bearer ${config.supabaseServiceKey}`,
         apikey: config.supabaseServiceKey,
       },
+      signal: AbortSignal.timeout(8_000),
     }).catch(() => null);
   } else if (asset.filename) {
     const full = path.join(config.uploadsDir, asset.filename);

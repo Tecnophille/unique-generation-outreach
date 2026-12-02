@@ -25,7 +25,10 @@ export default function MediaPicker({ onPick, label = 'Pick from library' }) {
         credentials: 'include',
         body,
       });
-      if (!res.ok) throw new Error('Upload failed');
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || `Upload failed (HTTP ${res.status})`);
+      }
       const data = await res.json();
       setUploads((u) => [data, ...u]);
       onPick?.(data.url);
@@ -51,7 +54,11 @@ export default function MediaPicker({ onPick, label = 'Pick from library' }) {
               accept="image/*"
               hidden
               disabled={busy}
-              onChange={(e) => upload(e.target.files?.[0])}
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                e.target.value = '';
+                if (f) upload(f);
+              }}
             />
           </label>
           <div className="admin-media-picker__grid">

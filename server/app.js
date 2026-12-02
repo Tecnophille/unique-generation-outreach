@@ -49,7 +49,7 @@ export function createApiApp() {
   // set UPSTASH_REDIS_REST_* or KV_REST_API_* for a shared store.
   app.use('/api/login', rateLimit({ windowMs: 15 * 60_000, max: 8, prefix: 'login' }));
   app.use('/api/contact', rateLimit({ windowMs: 15 * 60_000, max: 5, prefix: 'contact' }));
-  app.use('/api/upload', rateLimit({ windowMs: 15 * 60_000, max: 20, prefix: 'upload' }));
+  app.use('/api/upload', rateLimit({ windowMs: 15 * 60_000, max: 60, prefix: 'upload' }));
 
   app.use('/api', healthRoutes);
   app.use('/api', authRoutes);
@@ -66,7 +66,7 @@ export function createApiApp() {
   app.use((err, _req, res, _next) => {
     console.error('[api]', err?.message || err);
     const status = err.status || err.statusCode || 500;
-    const expose = status < 500 || !config.isProd;
+    const expose = status < 500 || err.expose === true || !config.isProd;
     res.status(status).json({
       error: expose ? err.message || 'Server error' : 'Server error',
     });
