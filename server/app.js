@@ -1,7 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
-import { config } from './config.js';
+import { config, getAllowedOrigins } from './config.js';
 import { securityHeaders, originGuard } from './middleware/security.js';
 import { rateLimit } from './middleware/rateLimit.js';
 import healthRoutes from './routes/health.js';
@@ -15,8 +15,7 @@ import seoRoutes from './routes/seo.js';
 function corsOrigin(origin, callback) {
   if (!origin) return callback(null, true);
   if (!config.isProd) return callback(null, true);
-  const allowed = new Set(config.corsOrigins);
-  if (config.siteUrl) allowed.add(config.siteUrl);
+  const allowed = getAllowedOrigins();
   if (allowed.size === 0) return callback(null, true);
   if (allowed.has(origin)) return callback(null, true);
   // Reject without throwing — avoids a 500 from the cors package.

@@ -21,9 +21,8 @@ router.get('/content', optionalAuth, async (req, res, next) => {
       res.json(full);
       return;
     }
-    // Short public TTL + SWR — CMS freshness still wins within ~30–90s without
-    // defeating CDN/browser caching for anonymous traffic.
-    res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
+    // Always revalidate via ETag so CMS saves reflect immediately (304 when unchanged).
+    res.setHeader('Cache-Control', 'no-cache');
     res.json(toPublicContent(full));
   } catch (err) {
     next(err);

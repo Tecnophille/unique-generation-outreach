@@ -90,6 +90,32 @@ export function validateConfig() {
   return warnings;
 }
 
+function expandOriginVariants(origins) {
+  const out = new Set();
+  for (const raw of origins) {
+    const clean = String(raw || '').trim().replace(/\/$/, '');
+    if (!clean) continue;
+    out.add(clean);
+    try {
+      const u = new URL(clean);
+      if (u.hostname.startsWith('www.')) {
+        u.hostname = u.hostname.slice(4);
+        out.add(u.origin);
+      } else if (u.hostname.includes('.') && !/^\d+\.\d+\.\d+\.\d+$/.test(u.hostname)) {
+        u.hostname = `www.${u.hostname}`;
+        out.add(u.origin);
+      }
+    } catch {
+      /* ignore non-URL entries */
+    }
+  }
+  return out;
+}
+
+export function getAllowedOrigins() {
+  return expandOriginVariants([...config.corsOrigins, config.siteUrl]);
+}
+
 export function cookieOptions(maxAgeMs) {
   const opts = {
     httpOnly: true,

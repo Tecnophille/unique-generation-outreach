@@ -680,6 +680,11 @@ export default function AdminApp() {
               className="admin-btn ghost admin-toolbar__secondary"
               type="button"
               onClick={() => {
+                try {
+                  localStorage.removeItem(LOCAL_DRAFT_KEY);
+                } catch {
+                  /* ignore */
+                }
                 setDraft(normalizeContent(structuredClone(content)));
                 setStatus('Reverted unsaved edits');
                 setError('');
@@ -688,7 +693,18 @@ export default function AdminApp() {
             >
               Discard
             </button>
-            <button className="admin-btn ghost admin-toolbar__secondary" type="button" onClick={refresh}>
+            <button
+              className="admin-btn ghost admin-toolbar__secondary"
+              type="button"
+              onClick={() => {
+                try {
+                  localStorage.removeItem(LOCAL_DRAFT_KEY);
+                } catch {
+                  /* ignore */
+                }
+                refresh({ force: true }).catch(() => {});
+              }}
+            >
               Reload
             </button>
             {dirty ? <span className="admin-status admin-toolbar__meta">Unsaved</span> : null}

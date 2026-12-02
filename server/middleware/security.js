@@ -1,4 +1,4 @@
-import { config } from '../config.js';
+import { config, getAllowedOrigins } from '../config.js';
 
 export function securityHeaders(_req, res, next) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -16,8 +16,7 @@ export function originGuard(req, res, next) {
   if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
   if (!config.isProd) return next();
 
-  const allowed = new Set(config.corsOrigins);
-  if (config.siteUrl) allowed.add(config.siteUrl);
+  const allowed = getAllowedOrigins();
 
   // Same-origin requests may omit Origin; allow those.
   const origin = req.get('origin');

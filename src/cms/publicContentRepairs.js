@@ -49,7 +49,7 @@ const SAMPLE_DATE_RE = /^Sample\s*·\s*GHP$/i;
 export const BOLD_VOICES_YEAR = 'Bold Voices';
 export const BOLD_VOICES_TEXT =
   'Bold Voice TV and public platforms that amplify faith, leadership, and community stories across the mission.';
-const BOLD_VOICES_TRUNCATED_RE = /^bold\s*voic\w*\s*$/i;
+const BOLD_VOICES_TRUNCATED_RE = /^bold\s*voic\s*$/i;
 
 const REFLECTION_DATE_BY_TITLE = [
   { match: /koinonia/i, date: 'GHP · Koinonia' },
@@ -213,6 +213,11 @@ function withNormalizedPosition(item, key = 'imagePosition') {
 }
 
 function repairImageFocus(content) {
+  // One-time migration for legacy head-clipping crops; never overwrite explicit CMS choices afterwards.
+  if (content?.imageFocusRepairsV1 || (content?.publicCopyRepairsV1 || 0) >= 2) {
+    return { value: content, changed: false };
+  }
+
   let changed = false;
   const next = { ...content };
   const pages = { ...(next.pages || {}) };
@@ -284,7 +289,10 @@ function repairImageFocus(content) {
     }
   }
 
-  return { value: changed ? next : content, changed };
+  return {
+    value: { ...(changed ? next : content), imageFocusRepairsV1: true },
+    changed: true,
+  };
 }
 
 /**

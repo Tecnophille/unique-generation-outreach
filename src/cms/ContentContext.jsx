@@ -5,6 +5,7 @@ const ContentContext = createContext(null);
 
 /** Short client TTL — pairs with public Cache-Control on GET /api/content. */
 const CONTENT_TTL_MS = 30_000;
+const CMS_UPDATED_STORAGE_KEY = 'ugo-cms-updated-at';
 
 let sharedCache = {
   data: null,
@@ -12,18 +13,29 @@ let sharedCache = {
   inflight: null,
 };
 
+function lastCmsSaveAt() {
+  try {
+    return Number(localStorage.getItem(CMS_UPDATED_STORAGE_KEY) || 0) || 0;
+  } catch {
+    return 0;
+  }
+}
+
 function cacheIsFresh(now = Date.now()) {
-  return Boolean(sharedCache.data) && now - sharedCache.fetchedAt < CONTENT_TTL_MS;
+  if (!sharedCache.data) return false;
+  if (lastCmsSaveAt() > sharedCache.fetchedAt) return false;
+  return now - sharedCache.fetchedAt < CONTENT_TTL_MS;
 }
 
 async function loadContent({ force = false } = {}) {
   const now = Date.now();
   if (!force && cacheIsFresh(now)) return sharedCache.data;
-  if (sharedCache.inflight) return sharedCache.inflight;
+  if (!force && sharedCache.inflight) return sharedCache.inflight;
 
   sharedCache.inflight = (async () => {
     const res = await fetch('/api/content', {
       credentials: 'include',
+      cache: force ? 'no-store' : 'no-cache',
     });
     if (!res.ok) throw new Error('Failed to load content');
     const data = await res.json();
@@ -82,17 +94,24 @@ export function ContentProvider({ children }) {
     refresh().catch(() => {});
   }, [refresh]);
 
-  // Pick up CMS saves when returning to a public tab (visibility only — focus+visibility
-  // used to double-fetch). TTL + shared inflight prevent stampedes.
+  // Pick up CMS saves when returning to a public tab or when another tab saves.
   useEffect(() => {
     function onVisible() {
       if (document.visibilityState !== 'visible') return;
       if (window.location.pathname.startsWith('/admin')) return;
-      refresh({ soft: true }).catch(() => {});
+      const staleFromSave = lastCmsSaveAt() > sharedCache.fetchedAt;
+      refresh({ soft: true, force: staleFromSave }).catch(() => {});
+    }
+    function onStorage(e) {
+      if (e.key !== CMS_UPDATED_STORAGE_KEY) return;
+      if (window.location.pathname.startsWith('/admin')) return;
+      refresh({ soft: true, force: true }).catch(() => {});
     }
     document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('storage', onStorage);
     return () => {
       document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('storage', onStorage);
     };
   }, [refresh]);
 
@@ -110,6 +129,11 @@ export function ContentProvider({ children }) {
     const saved = await res.json();
     const normalized = normalizeContent(saved);
     rememberContent(normalized);
+    try {
+      localStorage.setItem(CMS_UPDATED_STORAGE_KEY, String(Date.now()));
+    } catch {
+      /* ignore */
+    }
     setContent(normalized);
     setError('');
     return saved;
